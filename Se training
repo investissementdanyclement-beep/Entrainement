@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="SF Training"/>
+<title>SF Training</title>
+<style>
+  :root {
+    --bg:#0A0A0A; --surf:#111; --surf2:#161616; --bord:#1E1E1E;
+    --text:#DEDEDE; --muted:#555; --faint:#2A2A2A;
+    --blue:#4FC3F7; --green:#81C784; --orange:#FFB74D;
+    --red:#EF9A9A; --yellow:#FFF176; --purple:#CE93D8;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bot: env(safe-area-inset-bottom, 0px);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Courier New',monospace;overflow-x:hidden;}
+  body{padding-top:var(--safe-top);}
+  input,button{font-family:'Courier New',monospace;}
+  input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;}
+  input[type=date]::-webkit-calendar-picker-indicator{filter:invert(0.4);}
+  input::placeholder{color:#333;}
+  ::-webkit-scrollbar{width:3px;}
+  ::-webkit-scrollbar-track{background:var(--bg);}
+  ::-webkit-scrollbar-thumb{background:#2A2A2A;border-radius:2px;}
+
+/* HEADER */
+#header{
+position:sticky;top:0;z-index:100;
+background:var(–surf);border-bottom:1px solid var(–bord);
+padding:14px 16px 10px;
+}
+#header-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;}
+#date-label{font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;}
+#header-right{display:flex;gap:7px;align-items:center;flex-shrink:0;}
+#edit-btn{
+background:transparent;border:1px solid var(–bord);border-radius:4px;
+color:var(–muted);font-size:9px;letter-spacing:2px;cursor:pointer;
+padding:6px 9px;transition:all .2s;white-space:nowrap;
+}
+#edit-btn.active{background:rgba(255,241,118,.1);border-color:rgba(255,241,118,.4);color:var(–yellow);}
+#date-input{
+background:#1A1A1A;border:1px solid var(–bord);color:var(–muted);
+padding:5px 7px;border-radius:4px;font-size:11px;cursor:pointer;
+font-family:‘Courier New’,monospace;
+}
+#edit-banner{
+display:none;font-size:9px;letter-spacing:2px;color:var(–yellow);
+background:rgba(255,241,118,.07);border:1px solid rgba(255,241,118,.15);
+border-radius:3px;padding:6px 10px;text-align:center;margin-bottom:8px;
+}
+#tabs{display:flex;gap:5px;}
+.tab-btn{
+flex:1;padding:8px 2px;background:transparent;border:1px solid var(–bord);
+border-radius:4px;color:var(–muted);font-size:9px;letter-spacing:2px;
+cursor:pointer;text-align:center;transition:all .2s;
+}
+.tab-btn.active{background:rgba(255,255,255,.05);}
+
+/* PAGES */
+#main{padding:0 0 80px;}
+.page{display:none;padding:16px 16px 0;}
+.page.active{display:block;}
+
+/* CARDS & ROWS */
+.card{background:var(–surf);border:1px solid var(–bord);border-radius:4px;margin-bottom:8px;overflow:hidden;}
+.row{display:flex;align-items:center;gap:10px;padding:11px 12px;border-bottom:1px solid var(–bord);transition:background .15s;}
+.row:last-child{border-bottom:none;}
+.row.done-row{background:rgba(255,255,255,.02);}
+.chk{
+width:20px;height:20px;flex-shrink:0;border:2px solid #333;
+background:transparent;border-radius:3px;display:flex;align-items:center;
+justify-content:center;font-size:11px;font-weight:900;cursor:pointer;
+transition:all .2s;color:#0A0A0A;padding:0;min-width:20px;
+}
+.row-label{flex:1;}
+.row-label .name{font-size:13px;transition:all .2s;}
+.row-label .sets{font-size:10px;color:var(–muted);margin-top:1px;white-space:pre-line;}
+.note-badge{font-size:9px;color:var(–muted);margin-left:5px;}
+.wt-wrap{display:flex;align-items:center;gap:4px;}
+.wt-input{background:#0D0D0D;border:1px solid var(–bord);border-radius:3px;color:var(–text);font-family:‘Courier New’,monospace;font-size:13px;padding:5px 6px;width:65px;text-align:center;}
+.wt-unit{font-size:9px;color:var(–muted);}
+.pill{font-size:9px;letter-spacing:1px;padding:2px 7px;border-radius:2px;white-space:nowrap;border:1px solid;}
+.expand-arrow{font-size:9px;color:var(–muted);cursor:pointer;user-select:none;transition:transform .2s;padding:2px 4px;}
+.expand-arrow.open{transform:rotate(180deg);}
+.desc-box{background:#0D0D0D;padding:9px 14px 9px 44px;font-size:11px;color:var(–muted);line-height:1.7;border-top:1px solid var(–bord);}
+
+/* SECTION LABELS */
+.sec-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.05);}
+.sec-label span{font-size:9px;letter-spacing:4px;font-weight:700;}
+.sec-right{font-size:9px;letter-spacing:2px;color:var(–muted);}
+
+/* PROGRESS BAR */
+.prog-wrap{margin-bottom:0;}
+.prog-top{display:flex;justify-content:space-between;margin-bottom:5px;}
+.prog-label{font-size:9px;letter-spacing:3px;color:var(–muted);}
+.prog-count{font-size:13px;font-weight:700;letter-spacing:1px;}
+.prog-bar-bg{height:2px;background:#1E1E1E;border-radius:1px;}
+.prog-bar-fill{height:100%;border-radius:1px;transition:width .4s ease;}
+.prog-done{text-align:center;margin-top:8px;font-size:9px;letter-spacing:3px;color:var(–green);}
+
+/* WARMUP ITEMS */
+.wu-item{display:flex;align-items:center;gap:6px;padding:3px 0 3px 8px;border-left:2px solid var(–bord);margin-bottom:3px;font-size:11px;color:var(–muted);}
+
+/* EDIT STYLES */
+.edit-row{padding:10px 12px;border-bottom:1px solid var(–bord);background:#0E0E0E;}
+.edit-row:last-child{border-bottom:none;}
+.edit-input{background:#0D0D0D;border:1px solid rgba(79,195,247,.25);border-radius:3px;color:var(–text);font-family:‘Courier New’,monospace;font-size:12px;padding:5px 8px;width:100%;outline:none;}
+.edit-row-inner{display:flex;gap:6px;align-items:center;margin-bottom:5px;}
+.del-btn{background:transparent;border:none;color:var(–red);cursor:pointer;font-size:12px;padding:2px 5px;border-radius:3px;}
+.edit-meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.edit-sm{width:120px;}
+.edit-xs{width:60px;}
+.chk-label{font-size:10px;color:var(–muted);display:flex;align-items:center;gap:4px;cursor:pointer;}
+.add-btn{background:transparent;border:1px dashed;border-radius:4px;font-family:‘Courier New’,monospace;font-size:10px;letter-spacing:2px;cursor:pointer;padding:8px;width:100%;margin-top:6px;transition:all .2s;}
+
+/* REST DAY */
+#rest-day{padding:48px 20px;text-align:center;}
+#rest-day .rest-emoji{font-size:40px;margin-bottom:12px;}
+#rest-day .rest-title{font-size:11px;letter-spacing:4px;color:var(–muted);}
+#rest-day .rest-sub{font-size:12px;color:#333;margin-top:8px;}
+
+/* CARDIO METRICS */
+.metric-row{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(–bord);}
+.metric-row:last-child{border-bottom:none;}
+.metric-label{font-size:12px;color:var(–muted);}
+.metric-right{display:flex;align-items:center;gap:6px;}
+.metric-unit{font-size:9px;color:var(–muted);width:36px;}
+
+/* PROGRESS TAB SPARKLINE */
+.prog-card{background:var(–surf);border:1px solid var(–bord);border-radius:4px;margin-bottom:10px;padding:12px 14px 10px;}
+.prog-card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}
+.prog-card-name{font-size:13px;color:var(–text);margin-bottom:2px;}
+.prog-card-day{font-size:9px;color:var(–muted);letter-spacing:2px;}
+.prog-card-val{font-size:16px;font-weight:700;}
+.prog-card-diff{font-size:10px;}
+.sparkline{display:block;width:100%;margin-bottom:8px;}
+.entry-pills{display:flex;gap:5px;flex-wrap:wrap;}
+
+/* RESET */
+.reset-box{margin-top:24px;padding:14px;background:#100A0A;border:1px solid rgba(239,154,154,.15);border-radius:4px;margin-bottom:20px;}
+.reset-title{font-size:9px;letter-spacing:3px;color:var(–red);margin-bottom:8px;}
+.reset-desc{font-size:11px;color:var(–muted);margin-bottom:10px;}
+.confirm-btns{display:flex;gap:8px;}
+.confirm-yes{flex:1;padding:8px;background:rgba(239,154,154,.15);border:1px solid rgba(239,154,154,.4);border-radius:4px;color:var(–red);cursor:pointer;font-family:‘Courier New’,monospace;font-size:10px;}
+.confirm-no{flex:1;padding:8px;background:transparent;border:1px solid var(–bord);border-radius:4px;color:var(–muted);cursor:pointer;font-family:‘Courier New’,monospace;font-size:10px;}
+
+/* COLOR PICKER */
+.color-pick{width:22px;height:22px;border:none;background:transparent;cursor:pointer;padding:0;border-radius:3px;flex-shrink:0;}
+
+/* CAT HEADER EDIT */
+.cat-edit-row{display:flex;gap:6px;align-items:center;flex:1;}
+
+/* FOOTER */
+#footer{text-align:center;font-size:8px;letter-spacing:4px;color:#1A1A1A;padding:8px 0 calc(8px + var(–safe-bot));}
+
+/* ANIMATIONS */
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+.page.active{animation:fadeIn .2s ease;}
+</style>
+
+</head>
+<body>
+
+<div id="header">
+  <div id="header-top">
+    <div>
+      <div style="font-size:8px;letter-spacing:5px;color:var(--muted);margin-bottom:3px;">PROGRAMME 12 SEMAINES</div>
+      <div id="date-label"></div>
+    </div>
+    <div id="header-right">
+      <button id="edit-btn" onclick="toggleEdit()">✏ ÉDITER</button>
+      <input type="date" id="date-input" oninput="changeDate(this.value)"/>
+    </div>
+  </div>
+  <div id="edit-banner">✏ MODE ÉDITION — Modifie, ajoute ou supprime. Clique SAUV. pour terminer.</div>
+  <div id="tabs">
+    <button class="tab-btn active" id="tab-workout" onclick="switchTab('workout')">ENTRAÎNEMENT</button>
+    <button class="tab-btn" id="tab-mental" onclick="switchTab('mental')">RÉSILIENCE</button>
+    <button class="tab-btn" id="tab-progress" onclick="switchTab('progress')">PROGRESSION</button>
+  </div>
+</div>
+
+<div id="main">
+  <div class="page active" id="page-workout"></div>
+  <div class="page" id="page-mental"></div>
+  <div class="page" id="page-progress"></div>
+</div>
+<div id="footer">DANY CLÉMENT · SF TRAINING · 12 SEMAINES</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────
+const DAY_COLORS = {0:'#555',1:'#4FC3F7',2:'#81C784',3:'#4FC3F7',4:'#FFB74D',5:'#4FC3F7',6:'#81C784'};
+const DAY_NAMES  = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+const MONTH_NAMES= ['jan.','fév.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+
+const DEFAULT_WORKOUTS = {
+  1:{label:'Force + Calisthénics',emoji:'🏋️',
+     warmup:['Leg swings ×10/jambe','Hip circles ×10/sens','High knees 30 sec','Inchworms ×5'],
+     exercises:[
+       {id:'squat',   label:'Squats barre',         sets:'4×8',   tw:true, unit:'lbs'},
+       {id:'deadlift',label:'Soulevé de terre',      sets:'4×5',   tw:true, unit:'lbs'},
+       {id:'pullup',  label:'Tractions (pull-ups)',  sets:'4×MAX', tw:false},
+       {id:'pushup',  label:'Pompes',                sets:'4×30',  tw:false},
+       {id:'dips',    label:'Dips',                  sets:'3×15',  tw:false},
+       {id:'plank',   label:'Planche',               sets:'3×60s', tw:false},
+       {id:'hollow',  label:'Hollow hold',           sets:'3×30s', tw:false},
+     ], cardio:[]},
+  2:{label:'Endurance Cardio',emoji:'🏃',
+     warmup:['Course facile — 5 min'],
+     exercises:[
+       {id:'int400',label:'6×400m intensité élevée',sets:'3 min repos',tw:false,note:'Option A'},
+       {id:'run8k', label:'Course continue 8 km',   sets:'Rythme cible',tw:false,note:'Option B'},
+     ],
+     cardio:[
+       {id:'b400',label:'Meilleur 400m',unit:'sec'},
+       {id:'pace',label:'Rythme /km',   unit:'min'},
+       {id:'hrm', label:'FC max',       unit:'bpm'},
+     ]},
+  3:{label:'Force + Core',emoji:'💪',
+     warmup:['Rotation épaules + mobilité hanche','Band pull-aparts ×15','Cat-cow ×10'],
+     exercises:[
+       {id:'ohp',  label:'Développé militaire',     sets:'4×8',       tw:true, unit:'lbs'},
+       {id:'row',  label:'Rowing barre',            sets:'4×10',      tw:true, unit:'lbs'},
+       {id:'lunge',label:'Fentes marchées lestées', sets:'3×20/jambe',tw:true, unit:'lbs'},
+       {id:'pike', label:'Pompes en pike',          sets:'3×15',      tw:false},
+       {id:'situ', label:'Sit-ups',                 sets:'4×MAX 2min',tw:false},
+       {id:'sidep',label:'Gainage latéral',         sets:'3×45s/côté',tw:false},
+       {id:'tgu',  label:'Turkish get-up',          sets:'3×5/côté',  tw:true, unit:'lbs'},
+     ], cardio:[]},
+  4:{label:'Intervalles + Ruck',emoji:'🎒',
+     warmup:['March rapide + mobilité dynamique 5 min'],
+     exercises:[
+       {id:'s200',label:'8×200m sprints',sets:'90 sec repos',tw:false},
+       {id:'ruck',label:'Ruck March',    sets:'Sem 1-4: 45min · 33 lbs\nSem 5-8: 55min · 44 lbs\nSem 9-12: 60min · 55 lbs',tw:false},
+     ],
+     cardio:[
+       {id:'rdist',label:'Distance ruck', unit:'km'},
+       {id:'rpace',label:'Rythme',        unit:'km/h'},
+       {id:'b200', label:'Meilleur 200m', unit:'sec'},
+     ]},
+  5:{label:'Force Plein Corps',emoji:'🔥',
+     warmup:['Box breathing 3 cycles','Hip openers + mobilité épaules','Goblet squat ×10 léger'],
+     exercises:[
+       {id:'fsq',   label:'Front squat',       sets:'4×6',  tw:true, unit:'lbs'},
+       {id:'wpu',   label:'Tractions lestées', sets:'4×6',  tw:true, unit:'lbs'},
+       {id:'bench', label:'Développé couché',  sets:'4×8',  tw:true, unit:'lbs'},
+       {id:'kbs',   label:'Kettlebell swings', sets:'4×20', tw:true, unit:'lbs'},
+       {id:'farmer',label:"Farmer's carry",    sets:'3×40m',tw:true, unit:'lbs/main'},
+       {id:'burp',  label:'Burpees',           sets:'3×15', tw:false},
+       {id:'vup',   label:'V-ups',             sets:'3×20', tw:false},
+       {id:'legr',  label:'Leg raises',        sets:'3×20', tw:false},
+     ], cardio:[]},
+  6:{label:'Ruck Lourd / Longue Sortie',emoji:'🥾',
+     warmup:['March légère sans sac 10 min','Mobilité hanche et chevilles'],
+     exercises:[
+       {id:'rl1',label:'Phase 1 — 10 km · 44 lbs',  sets:'Sem 1–4', tw:false},
+       {id:'rl2',label:'Phase 2 — 15 km · 55 lbs',  sets:'Sem 5–8', tw:false},
+       {id:'rl3',label:'Phase 3 — 20+ km · 66 lbs', sets:'Sem 9–12',tw:false},
+     ],
+     cardio:[
+       {id:'sdist',label:'Distance totale',unit:'km'},
+       {id:'stime',label:'Durée totale',   unit:'h min'},
+       {id:'space',label:'Rythme moyen',   unit:'km/h'},
+       {id:'sele', label:'Dénivelé +',     unit:'m'},
+     ]},
+  0:null
+};
+
+const DEFAULT_MENTAL = [
+  {id:'res',label:'RÉSILIENCE MENTALE',color:'#4FC3F7',items:[
+    {id:'cold',label:'Douche froide',       dur:'2–5 min', desc:"Reste sous l'eau froide. Respire. Ne sors pas avant d'être calme."},
+    {id:'ice', label:'Bain glacé',          dur:'5–10 min',desc:'Phase avancée. Objectif : rester calme malgré la sensation intense.'},
+    {id:'dis', label:'Inconfort volontaire',dur:'1×/sem.', desc:"Dormir sur le sol, sauter un repas, s'entraîner sous la pluie."},
+    {id:'jrn', label:'Journal de stress',   dur:'5–10 min',desc:"Écris : ce qui t'a stressé · comment tu as réagi · comment tu voulais réagir."},
+  ]},
+  {id:'foc',label:'CONCENTRATION',color:'#81C784',items:[
+    {id:'med',label:'Méditation',              dur:'10–20 min',desc:'Assis, yeux fermés. Ramène ton attention sur ta respiration à chaque distraction.'},
+    {id:'dw', label:'Bloc de travail profond', dur:'90 min',   desc:'Zéro téléphone. Zéro notifications. Une seule tâche.'},
+    {id:'vis',label:'Visualisation mentale',   dur:'5 min',    desc:'Avant de dormir : visualise ta séance du lendemain, exercice par exercice.'},
+  ]},
+  {id:'ctl',label:'CONTRÔLE CORPS & ÉMOTIONS',color:'#FFB74D',items:[
+    {id:'box',label:'Box Breathing',   dur:'4 cycles', desc:'Inspire 4s → retiens 4s → expire 4s → retiens 4s. Répète 4 fois.'},
+    {id:'wim',label:'Méthode Wim Hof', dur:'15–20 min',desc:'30 respirations profondes → rétention → récupération. 3 rounds.'},
+    {id:'yog',label:'Yoga / Mobilité', dur:'20–30 min',desc:'Respire sous tension musculaire. Même compétence que garder son calme sous pression.'},
+  ]},
+];
+
+// ── STATE ─────────────────────────────────────────────────────────────────
+let currentDate = todayKey();
+let currentTab  = 'workout';
+let editMode    = false;
+
+function todayKey(){ return new Date().toISOString().split('T')[0]; }
+function lj(k,fb){ try{const v=localStorage.getItem(k);return v?JSON.parse(v):fb;}catch{return fb;} }
+function sj(k,v){ localStorage.setItem(k,JSON.stringify(v)); }
+function sk(d,t){ return `sf-${t}-${d}`; }
+function uid(){ return Math.random().toString(36).slice(2,7); }
+
+function getWorkouts(){ return lj('sf-cfg-wo', JSON.parse(JSON.stringify(DEFAULT_WORKOUTS))); }
+function saveWorkouts(w){ sj('sf-cfg-wo',w); }
+function getMental(){ return lj('sf-cfg-m', JSON.parse(JSON.stringify(DEFAULT_MENTAL))); }
+function saveMental(m){ sj('sf-cfg-m',m); }
+
+function getDow(d){ return new Date(d+'T12:00:00').getDay(); }
+function fmtDate(d){
+  const x=new Date(d+'T12:00:00');
+  return `${DAY_NAMES[x.getDay()]} ${x.getDate()} ${MONTH_NAMES[x.getMonth()]} ${x.getFullYear()}`;
+}
+function colForDow(d){ return DAY_COLORS[getDow(d)]||'#555'; }
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+window.onload = function(){
+  currentDate = todayKey();
+  document.getElementById('date-input').value = currentDate;
+  updateHeader();
+  renderAll();
+};
+
+function changeDate(v){
+  if(!v) return;
+  currentDate = v;
+  updateHeader();
+  renderAll();
+}
+
+function updateHeader(){
+  const col = colForDow(currentDate);
+  document.getElementById('date-label').style.color = col;
+  document.getElementById('date-label').textContent = fmtDate(currentDate).toUpperCase();
+  // Tab colors
+  const tabW = document.getElementById('tab-workout');
+  tabW.style.color = currentTab==='workout' ? col : '';
+  tabW.style.borderColor = currentTab==='workout' ? col+'55' : '';
+  tabW.style.background  = currentTab==='workout' ? col+'18' : '';
+}
+
+function switchTab(t){
+  currentTab = t;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+t).classList.add('active');
+  document.getElementById('tab-'+t).classList.add('active');
+  updateHeader();
+  if(t==='progress') renderProgress();
+}
+
+function toggleEdit(){
+  editMode = !editMode;
+  const btn = document.getElementById('edit-btn');
+  const banner = document.getElementById('edit-banner');
+  btn.textContent = editMode ? '✓ SAUV.' : '✏ ÉDITER';
+  btn.classList.toggle('active', editMode);
+  banner.style.display = editMode ? 'block' : 'none';
+  renderAll();
+}
+
+function renderAll(){
+  renderWorkout();
+  renderMental();
+  if(currentTab==='progress') renderProgress();
+}
+
+// ── WORKOUT RENDER ────────────────────────────────────────────────────────
+function renderWorkout(){
+  const el = document.getElementById('page-workout');
+  const dow = getDow(currentDate);
+  const col = colForDow(currentDate);
+  const wo  = getWorkouts();
+  const w   = wo[dow];
+
+  if(!w){
+    el.innerHTML = `<div id="rest-day">
+      <div class="rest-emoji">😴</div>
+      <div class="rest-title">JOUR DE REPOS</div>
+      <div class="rest-sub">Récupération · Étirements · Sommeil</div>
+    </div>`;
+    return;
+  }
+
+  const done    = lj(sk(currentDate,'wd'),{});
+  const weights = lj(sk(currentDate,'ww'),{});
+  const cardio  = lj(sk(currentDate,'wc'),{});
+  const doneCount = w.exercises.filter(e=>done[e.id]).length;
+  const total     = w.exercises.length;
+  const pct       = total===0?0:Math.round(doneCount/total*100);
+
+  let html = `
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+    <span style="font-size:22px;">${w.emoji}</span>
+    <div style="flex:1;">
+      <div style="font-size:9px;letter-spacing:4px;color:var(--muted);margin-bottom:2px;">SÉANCE DU JOUR</div>
+      ${editMode
+        ? `<input class="edit-input" style="font-size:15px;font-weight:700;" value="${esc(w.label)}" onchange="updateWorkoutLabel(${dow},this.value)"/>`
+        : `<div style="font-size:16px;font-weight:700;color:${col};letter-spacing:1px;">${w.label.toUpperCase()}</div>`}
+    </div>
+  </div>
+
+  <div class="prog-wrap">
+    <div class="prog-top">
+      <span class="prog-label">PROGRESSION</span>
+      <span class="prog-count" style="color:${pct===100?'var(--green)':col}">${doneCount}/${total} — ${pct}%</span>
+    </div>
+    <div class="prog-bar-bg"><div class="prog-bar-fill" style="width:${pct}%;background:${pct===100?'var(--green)':col};"></div></div>
+    ${pct===100?'<div class="prog-done">✓ COMPLÉTÉ</div>':''}
+  </div>
+
+  <!-- WARMUP -->
+  <div style="margin-top:20px;margin-bottom:16px;">
+    <div class="sec-label" style="border-bottom-color:${col}22;">
+      <span style="color:${col};">ÉCHAUFFEMENT</span>
+      <span class="sec-right">10 min</span>
+    </div>
+    ${w.warmup.map((x,i)=>`
+      <div class="wu-item">
+        ${editMode
+          ? `<input class="edit-input" style="font-size:11px;" value="${esc(x)}" onchange="updateWarmup(${dow},${i},this.value)"/>
+             <button class="del-btn" onclick="deleteWarmup(${dow},${i})">✕</button>`
+          : `→ ${x}`}
+      </div>`).join('')}
+    ${editMode?`<button class="add-btn" style="color:${col};border-color:${col}44;margin-top:4px;" onclick="addWarmup(${dow})">+ AJOUTER</button>`:''}
+  </div>
+
+  <!-- EXERCISES -->
+  <div class="sec-label" style="border-bottom-color:${col}22;margin-bottom:8px;">
+    <span style="color:${col};">EXERCICES</span>
+    <span class="sec-right">${doneCount}/${total}</span>
+  </div>
+  <div class="card">
+    ${w.exercises.map((ex,i)=>renderExerciseRow(ex,i,dow,col,done,weights)).join('')}
+  </div>
+  ${editMode?`<button class="add-btn" style="color:${col};border-color:${col}44;" onclick="addExercise(${dow})">+ AJOUTER UN EXERCICE</button>`:''}
+  `;
+
+  // CARDIO
+  if((w.cardio&&w.cardio.length>0)||editMode){
+    html += `
+    <div style="margin-top:16px;">
+      <div class="sec-label" style="border-bottom-color:${col}22;">
+        <span style="color:${col};">MÉTRIQUES CARDIO</span>
+      </div>
+      <div class="card">
+        ${(w.cardio||[]).map((m,i)=>`
+          <div class="${editMode?'edit-row':'metric-row'}">
+            ${editMode
+              ? `<div style="display:flex;gap:6px;align-items:center;">
+                   <input class="edit-input" style="flex:1;" value="${esc(m.label)}" onchange="updateCardio(${dow},${i},'label',this.value)"/>
+                   <input class="edit-input" style="width:60px;" value="${esc(m.unit)}" placeholder="unité" onchange="updateCardio(${dow},${i},'unit',this.value)"/>
+                   <button class="del-btn" onclick="deleteCardio(${dow},${i})">✕</button>
+                 </div>`
+              : `<span class="metric-label">${m.label}</span>
+                 <div class="metric-right">
+                   <input type="text" class="wt-input" placeholder="—" value="${esc(cardio[m.id]||'')}" onchange="saveCardioVal('${m.id}',this.value)" style="width:70px;"/>
+                   <span class="metric-unit">${m.unit}</span>
+                 </div>`}
+          </div>`).join('')}
+      </div>
+      ${editMode?`<button class="add-btn" style="color:${col};border-color:${col}44;" onclick="addCardio(${dow})">+ AJOUTER UNE MÉTRIQUE</button>`:''}
+    </div>`;
+  }
+
+  html += `
+  <div style="margin-top:16px;margin-bottom:20px;">
+    <div class="sec-label" style="border-bottom-color:${col}22;">
+      <span style="color:${col};">RETOUR AU CALME</span>
+      <span class="sec-right">5 min</span>
+    </div>
+    <div class="wu-item">→ Étirements statiques complets</div>
+  </div>`;
+
+  el.innerHTML = html;
+}
+
+function renderExerciseRow(ex,i,dow,col,done,weights){
+  const isDone = !!done[ex.id];
+  if(editMode){
+    return `<div class="edit-row">
+      <div class="edit-row-inner">
+        <input class="edit-input" style="flex:1;" value="${esc(ex.label)}" onchange="updateExercise(${dow},${i},'label',this.value)"/>
+        <button class="del-btn" onclick="deleteExercise(${dow},${i})">✕</button>
+      </div>
+      <div class="edit-meta">
+        <input class="edit-input edit-sm" value="${esc(ex.sets)}" placeholder="Séries" onchange="updateExercise(${dow},${i},'sets',this.value)"/>
+        <label class="chk-label">
+          <input type="checkbox" ${ex.tw?'checked':''} onchange="updateExercise(${dow},${i},'tw',this.checked)" style="accent-color:${col};"/> Poids
+        </label>
+        ${ex.tw?`<input class="edit-input edit-xs" value="${esc(ex.unit||'lbs')}" placeholder="unité" onchange="updateExercise(${dow},${i},'unit',this.value)"/>`:''}
+      </div>
+    </div>`;
+  }
+  return `<div class="row ${isDone?'done-row':''}" style="${isDone?`background:${col}0D;`:''}">
+    <div class="chk" style="border-color:${isDone?col:'#333'};background:${isDone?col:'transparent'};"
+         onclick="toggleDone('${ex.id}')">${isDone?'✓':''}</div>
+    <div class="row-label">
+      <div class="name" style="color:${isDone?'var(--muted)':'var(--text)'};text-decoration:${isDone?'line-through':'none'};">
+        ${ex.label}${ex.note?`<span class="note-badge">(${ex.note})</span>`:''}
+      </div>
+      <div class="sets">${ex.sets}</div>
+    </div>
+    ${ex.tw?`<div class="wt-wrap">
+      <input type="number" class="wt-input" placeholder="—" value="${esc(weights[ex.id]||'')}"
+             onchange="saveWeight('${ex.id}',this.value)" onclick="event.stopPropagation()"/>
+      <span class="wt-unit">${ex.unit||'lbs'}</span>
+    </div>`:''}
+  </div>`;
+}
+
+// ── MENTAL RENDER ─────────────────────────────────────────────────────────
+function renderMental(){
+  const el   = document.getElementById('page-mental');
+  const cats = getMental();
+  const chk  = lj(sk(currentDate,'m'),{});
+  const allItems = cats.flatMap(c=>c.items);
+  const done = allItems.filter(i=>chk[i.id]).length;
+  const total= allItems.length;
+  const pct  = total===0?0:Math.round(done/total*100);
+
+  let html = `
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+    <span style="font-size:22px;">🧠</span>
+    <div>
+      <div style="font-size:9px;letter-spacing:4px;color:var(--muted);margin-bottom:2px;">PRATIQUES DU JOUR</div>
+      <div style="font-size:16px;font-weight:700;color:var(--blue);letter-spacing:1px;">RÉSILIENCE MENTALE</div>
+    </div>
+  </div>
+  <div class="prog-wrap">
+    <div class="prog-top">
+      <span class="prog-label">PROGRESSION</span>
+      <span class="prog-count" style="color:${pct===100?'var(--green)':'var(--blue)'}">${done}/${total} — ${pct}%</span>
+    </div>
+    <div class="prog-bar-bg"><div class="prog-bar-fill" style="width:${pct}%;background:${pct===100?'var(--green)':'var(--blue)'};"></div></div>
+    ${pct===100?'<div class="prog-done">✓ JOURNÉE COMPLÈTE</div>':''}
+  </div>`;
+
+  cats.forEach((cat,ci)=>{
+    const catDone = cat.items.filter(i=>chk[i.id]).length;
+    html += `<div style="margin-top:20px;">
+      <div class="sec-label" style="border-bottom-color:${cat.color}22;">
+        ${editMode
+          ? `<div class="cat-edit-row">
+               <input type="color" class="color-pick" value="${cat.color}" onchange="updateCatColor(${ci},this.value)"/>
+               <input class="edit-input" style="font-size:9px;letter-spacing:3px;flex:1;" value="${esc(cat.label)}" onchange="updateCatLabel(${ci},this.value)"/>
+               <button class="del-btn" onclick="deleteCat(${ci})">✕</button>
+             </div>`
+          : `<span style="color:${cat.color};">${cat.label}</span>`}
+        ${!editMode?`<span class="sec-right" style="color:${catDone===cat.items.length&&cat.items.length>0?cat.color:'var(--muted)'};">${catDone}/${cat.items.length}</span>`:''}
+      </div>
+      <div class="card">
+        ${cat.items.map((item,ii)=>renderMentalItem(item,ii,ci,cat.color,chk)).join('')}
+      </div>
+      ${editMode?`<button class="add-btn" style="color:${cat.color};border-color:${cat.color}44;" onclick="addMentalItem(${ci})">+ AJOUTER UNE PRATIQUE</button>`:''}
+    </div>`;
+  });
+
+  if(editMode){
+    html += `<button class="add-btn" style="color:var(--purple);border-color:var(--purple)44;margin-top:12px;" onclick="addMentalCat()">+ AJOUTER UNE CATÉGORIE</button>`;
+  }
+  html += '<div style="height:20px;"></div>';
+  el.innerHTML = html;
+}
+
+function renderMentalItem(item,ii,ci,col,chk){
+  const isDone = !!chk[item.id];
+  if(editMode){
+    return `<div class="edit-row">
+      <div class="edit-row-inner">
+        <input class="edit-input" style="flex:1;" value="${esc(item.label)}" onchange="updateMentalItem(${ci},${ii},'label',this.value)"/>
+        <input class="edit-input" style="width:75px;" value="${esc(item.dur)}" placeholder="durée" onchange="updateMentalItem(${ci},${ii},'dur',this.value)"/>
+        <button class="del-btn" onclick="deleteMentalItem(${ci},${ii})">✕</button>
+      </div>
+      <input class="edit-input" value="${esc(item.desc)}" placeholder="Description…" onchange="updateMentalItem(${ci},${ii},'desc',this.value)"/>
+    </div>`;
+  }
+  return `<div>
+    <div class="row ${isDone?'done-row':''}" style="${isDone?`background:${col}0D;`:''}" id="mrow-${ci}-${ii}">
+      <div class="chk" style="border-color:${isDone?col:'#333'};background:${isDone?col:'transparent'};"
+           onclick="toggleMental('${item.id}')">${isDone?'✓':''}</div>
+      <div class="row-label" style="cursor:pointer;" onclick="toggleDesc('${ci}-${ii}')">
+        <div class="name" style="color:${isDone?'var(--muted)':'var(--text)'};text-decoration:${isDone?'line-through':'none'};">${item.label}</div>
+      </div>
+      <span class="pill" style="color:${col};background:${col}18;border-color:${col}33;">${item.dur}</span>
+      <span class="expand-arrow" id="arr-${ci}-${ii}" onclick="toggleDesc('${ci}-${ii}')">▼</span>
+    </div>
+    <div class="desc-box" id="desc-${ci}-${ii}" style="display:none;">→ ${item.desc}</div>
+  </div>`;
+}
+
+// ── PROGRESS RENDER ───────────────────────────────────────────────────────
+function renderProgress(){
+  const el = document.getElementById('page-progress');
+  const wo = getWorkouts();
+  const TRACKED = [];
+  [1,3,5].forEach(d=>{
+    const w=wo[d];
+    if(!w)return;
+    w.exercises.filter(e=>e.tw).forEach(e=>{
+      TRACKED.push({id:e.id,label:e.label,day:DAY_NAMES[d],color:DAY_COLORS[d],unit:e.unit||'lbs'});
+    });
+  });
+
+  const history = {};
+  for(let i=0;i<localStorage.length;i++){
+    const k=localStorage.key(i);
+    if(k&&k.startsWith('sf-ww-')){
+      const d=k.replace('sf-ww-','');
+      try{history[d]=JSON.parse(localStorage.getItem(k));}catch{}
+    }
+  }
+  const dates = Object.keys(history).sort();
+
+  let html = `
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+    <span style="font-size:22px;">📈</span>
+    <div>
+      <div style="font-size:9px;letter-spacing:4px;color:var(--muted);margin-bottom:2px;">HISTORIQUE</div>
+      <div style="font-size:16px;font-weight:700;color:var(--yellow);letter-spacing:1px;">PROGRESSION</div>
+    </div>
+  </div>`;
+
+  if(dates.length===0){
+    html+=`<div style="text-align:center;padding:40px 20px;color:var(--muted);font-size:11px;letter-spacing:2px;">Aucune donnée encore.<br><br>Entre tes poids dans l'onglet Entraînement — ils apparaîtront ici.</div>`;
+  } else {
+    TRACKED.forEach(ex=>{
+      const entries = dates.filter(d=>history[d]?.[ex.id]).map(d=>({date:d,val:parseFloat(history[d][ex.id])})).filter(e=>!isNaN(e.val));
+      if(!entries.length)return;
+      const first=entries[0].val, last=entries[entries.length-1].val, diff=last-first;
+      const diffCol = diff>0?'var(--green)':diff<0?'var(--red)':'var(--muted)';
+      const vals=entries.map(e=>e.val), mn=Math.min(...vals), mx=Math.max(...vals), range=mx-mn||1;
+      const W=200,H=30;
+      let sparkline='';
+      if(entries.length>1){
+        const pts=vals.map((v,i)=>{
+          const x=(i/(entries.length-1))*W;
+          const y=H-((v-mn)/range)*H;
+          return `${x},${y}`;
+        }).join(' ');
+        const circles=vals.map((v,i)=>{
+          const x=(i/(entries.length-1))*W;
+          const y=H-((v-mn)/range)*H;
+          return `<circle cx="${x}" cy="${y}" r="2.5" fill="${ex.color}" fill-opacity="0.9"/>`;
+        }).join('');
+        sparkline=`<svg class="sparkline" height="${H}" viewBox="0 0 ${W} ${H}">
+          <polyline points="${pts}" fill="none" stroke="${ex.color}" stroke-width="1.5" stroke-opacity="0.7"/>
+          ${circles}
+        </svg>`;
+      }
+      const pills = entries.slice(-5).map(e=>`<span class="pill" style="color:var(--muted);background:#1A1A1A;border-color:var(--bord);">${e.date.slice(5)} · ${e.val} ${ex.unit}</span>`).join('');
+      html+=`<div class="prog-card">
+        <div class="prog-card-top">
+          <div><div class="prog-card-name">${ex.label}</div><div class="prog-card-day">${ex.day.toUpperCase()}</div></div>
+          <div style="text-align:right;">
+            <div class="prog-card-val" style="color:${ex.color};">${last} <span style="font-size:10px;">${ex.unit}</span></div>
+            ${entries.length>1?`<div class="prog-card-diff" style="color:${diffCol};">${diff>0?'+':''}${diff.toFixed(1)} ${ex.unit}</div>`:''}
+          </div>
+        </div>
+        ${sparkline}
+        <div class="entry-pills">${pills}</div>
+      </div>`;
+    });
+  }
+
+  html+=`<div class="reset-box">
+    <div class="reset-title">RÉINITIALISATION</div>
+    <div class="reset-desc">Efface toutes les données (poids, coches). Les exercices personnalisés sont conservés.</div>
+    <button class="add-btn" style="color:var(--red);border-color:var(--red)44;" onclick="showReset()">RÉINITIALISER LES DONNÉES</button>
+    <div id="reset-confirm" style="display:none;" class="confirm-btns">
+      <button class="confirm-yes" onclick="doReset()">OUI, CONFIRMER</button>
+      <button class="confirm-no" onclick="hideReset()">ANNULER</button>
+    </div>
+  </div>`;
+
+  el.innerHTML = html;
+}
+
+// ── INTERACTIONS ──────────────────────────────────────────────────────────
+function toggleDone(id){
+  const done = lj(sk(currentDate,'wd'),{});
+  done[id] = !done[id];
+  sj(sk(currentDate,'wd'),done);
+  renderWorkout();
+}
+function saveWeight(id,v){
+  const w=lj(sk(currentDate,'ww'),{});
+  w[id]=v; sj(sk(currentDate,'ww'),w);
+}
+function saveCardioVal(id,v){
+  const c=lj(sk(currentDate,'wc'),{});
+  c[id]=v; sj(sk(currentDate,'wc'),c);
+}
+function toggleMental(id){
+  const chk=lj(sk(currentDate,'m'),{});
+  chk[id]=!chk[id]; sj(sk(currentDate,'m'),chk);
+  renderMental();
+}
+function toggleDesc(key){
+  const d=document.getElementById('desc-'+key);
+  const a=document.getElementById('arr-'+key);
+  if(!d)return;
+  const open=d.style.display==='block';
+  d.style.display=open?'none':'block';
+  if(a) a.classList.toggle('open',!open);
+}
+function showReset(){ document.getElementById('reset-confirm').style.display='flex'; }
+function hideReset(){ document.getElementById('reset-confirm').style.display='none'; }
+function doReset(){
+  const keys=[];
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('sf-')&&!k.startsWith('sf-cfg'))keys.push(k);}
+  keys.forEach(k=>localStorage.removeItem(k));
+  renderAll();
+}
+
+// ── WORKOUT EDITS ─────────────────────────────────────────────────────────
+function updateWorkoutLabel(dow,v){ const wo=getWorkouts(); wo[dow].label=v; saveWorkouts(wo); }
+function updateWarmup(dow,i,v)   { const wo=getWorkouts(); wo[dow].warmup[i]=v; saveWorkouts(wo); }
+function deleteWarmup(dow,i)     { const wo=getWorkouts(); wo[dow].warmup.splice(i,1); saveWorkouts(wo); renderWorkout(); }
+function addWarmup(dow)          { const wo=getWorkouts(); wo[dow].warmup.push('Nouvel item'); saveWorkouts(wo); renderWorkout(); }
+function updateExercise(dow,i,k,v){ const wo=getWorkouts(); wo[dow].exercises[i][k]=v; saveWorkouts(wo); if(k==='tw'||k==='unit') renderWorkout(); }
+function deleteExercise(dow,i)   { const wo=getWorkouts(); wo[dow].exercises.splice(i,1); saveWorkouts(wo); renderWorkout(); }
+function addExercise(dow)        { const wo=getWorkouts(); wo[dow].exercises.push({id:uid(),label:'Nouvel exercice',sets:'3×10',tw:false}); saveWorkouts(wo); renderWorkout(); }
+function updateCardio(dow,i,k,v) { const wo=getWorkouts(); wo[dow].cardio[i][k]=v; saveWorkouts(wo); }
+function deleteCardio(dow,i)     { const wo=getWorkouts(); wo[dow].cardio.splice(i,1); saveWorkouts(wo); renderWorkout(); }
+function addCardio(dow)          { const wo=getWorkouts(); wo[dow].cardio.push({id:uid(),label:'Métrique',unit:''}); saveWorkouts(wo); renderWorkout(); }
+
+// ── MENTAL EDITS ──────────────────────────────────────────────────────────
+function updateCatLabel(ci,v)        { const m=getMental(); m[ci].label=v; saveMental(m); }
+function updateCatColor(ci,v)        { const m=getMental(); m[ci].color=v; saveMental(m); renderMental(); }
+function deleteCat(ci)               { const m=getMental(); m.splice(ci,1); saveMental(m); renderMental(); }
+function addMentalCat()              { const m=getMental(); m.push({id:uid(),label:'NOUVELLE CATÉGORIE',color:'#CE93D8',items:[]}); saveMental(m); renderMental(); }
+function updateMentalItem(ci,ii,k,v) { const m=getMental(); m[ci].items[ii][k]=v; saveMental(m); }
+function deleteMentalItem(ci,ii)     { const m=getMental(); m[ci].items.splice(ii,1); saveMental(m); renderMental(); }
+function addMentalItem(ci)           { const m=getMental(); m[ci].items.push({id:uid(),label:'Nouvelle pratique',dur:'—',desc:'Description…'}); saveMental(m); renderMental(); }
+
+// ── UTILS ─────────────────────────────────────────────────────────────────
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+</script>
+
+</body>
+</html>
